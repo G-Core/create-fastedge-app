@@ -6,11 +6,6 @@ on:
       - "v[0-9]+.*"
 
 jobs:
-  fossa:
-    uses: ./.github/workflows/fossa.yaml
-    secrets:
-      FOSSA_PUB_API_KEY: ${{ secrets.FOSSA_PUB_API_KEY }}
-
   create_resources_release:
     runs-on: ubuntu-latest # Use a standard runner for Trusted Publishing
     permissions:
