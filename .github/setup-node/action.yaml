@@ -6,9 +6,9 @@ inputs:
     required: false
     default: "24.12.0"
   pnpm_version:
-    description: "pnpm version to use, e.g. 10.x"
+    description: "Exact pnpm version to use"
     required: false
-    default: "10.x"
+    default: "10.34.10"
 
 runs:
   using: "composite"
@@ -22,19 +22,6 @@ runs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
         version: ${{ inputs.pnpm_version }}
-
-    - name: Get pnpm store location
-      shell: bash
-      run: |
-        echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-    - name: Setup pnpm cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ env.STORE_PATH }}
-        key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-store-
 
     - name: Install dependencies (pnpm)
       shell: bash
