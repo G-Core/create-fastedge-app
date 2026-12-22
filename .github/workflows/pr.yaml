@@ -1,0 +1,57 @@
+name: Pull request check
+
+# Builds the CLI and scaffolds every template/language pair with it, so a dependency update
+# that breaks the build, the flag parsing or the file writing fails here, not at release.
+# No secrets; safe for fork PRs.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node Environment
+        uses: ./.github/setup-node
+
+      - name: Build
+        run: pnpm build
+
+      - name: CLI help and template list
+        run: |
+          node bin/create-fastedge-app.js --help
+          node bin/create-fastedge-app.js --list-templates > "$RUNNER_TEMP/templates.json"
+
+      # Every pair from --list-templates, all choices given as flags so no prompt opens.
+      # JS-family projects must have their dependencies installed; Rust ones are not installed.
+      - name: Scaffold every template and language
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          jq -r '.[] | .name as $t | .languages[] | "\($t) \(.)"' templates.json |
+          while read -r template language; do
+            dir="app-$template-$language"
+            echo "::group::$template / $language"
+            node "$GITHUB_WORKSPACE/bin/create-fastedge-app.js" \
+              -t "$template" "--$language" --pnpm --no-verify "$dir" < /dev/null
+            if [ "$language" = rust ]; then
+              test -f "$dir/Cargo.toml"
+            else
+              test -f "$dir/package.json"
+              test -d "$dir/node_modules"
+            fi
+            echo "::endgroup::"
+          done
+          count=$(find . -maxdepth 1 -type d -name 'app-*' | wc -l)
+          expected=$(jq '[.[].languages[]] | length' templates.json)
+          echo "scaffolded $count of $expected"
+          test "$count" -eq "$expected"
