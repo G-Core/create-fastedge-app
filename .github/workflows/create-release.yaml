@@ -5,6 +5,9 @@ on:
     tags:
       - "v[0-9]+.*"
 
+permissions:
+  contents: read
+
 jobs:
   create_resources_release:
     runs-on: ubuntu-latest # Use a standard runner for Trusted Publishing
@@ -14,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout this repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Ensure release tag matches npm version (package.json)
         run: |
@@ -43,7 +46,7 @@ jobs:
           shasum -a 256 resources.ts > resources.ts.sha256
 
       - name: Upload release archive
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: |
             ./dist/resources.ts
