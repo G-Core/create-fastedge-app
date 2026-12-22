@@ -58,6 +58,7 @@ Each template's `.gitignore` includes `**/.fastedge-debug/` for debugger artifac
 - Shared assets must be **slim pointers only** — no SDK docs, no coding patterns, no stale API references
 - All FastEdge development knowledge lives in the `gcore-fastedge` Claude plugin (pipeline-generated, auto-updated) and MCP server resources
 - This repo provides **templates and scaffolding**, not documentation
+- Check every change to `.github/**` or the lock file against `SECURITY-REVIEW.md`
 
 ---
 
